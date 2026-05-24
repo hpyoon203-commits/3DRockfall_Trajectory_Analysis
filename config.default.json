@@ -1,0 +1,81 @@
+{
+  "app_name_ko": "낙석궤적 3D 분석",
+  "app_name_en": "3D Rockfall Trajectory Analysis",
+  "version": "01",
+  "safe_paths": {
+    "use_relative_paths": true,
+    "folders": [
+      "backend",
+      "config",
+      "data",
+      "docs",
+      "export",
+      "help",
+      "logs",
+      "sample_data",
+      "ui",
+      "temp",
+      "cache"
+    ]
+  },
+  "dem_loading": {
+    "default_mode": "preview",
+    "preview_resolution_ratio": 0.125,
+    "analysis_resolution_ratio": 0.5,
+    "precision_resolution_ratio": 1.0,
+    "supported_formats": [
+      "tif",
+      "tiff",
+      "asc",
+      "xyz",
+      "csv",
+      "las",
+      "laz",
+      "obj",
+      "ply",
+      "stl",
+      "dxf"
+    ]
+  },
+  "analysis": {
+    "terrain_metrics": [
+      "slope",
+      "aspect",
+      "plan_curvature",
+      "profile_curvature",
+      "valley_convergence",
+      "flow_accumulation"
+    ],
+    "rockfall_metrics": [
+      "runout_distance",
+      "spread_width",
+      "stop_points",
+      "impact_points",
+      "bounce_points",
+      "velocity",
+      "energy",
+      "risk_class"
+    ],
+    "rock_shapes": [
+      "small",
+      "medium",
+      "large",
+      "slab",
+      "blocky",
+      "elongated",
+      "spherical",
+      "irregular"
+    ]
+  },
+  "logging": {
+    "enabled": true,
+    "folder": "logs",
+    "files": [
+      "startup_log.txt",
+      "app_output.log",
+      "app_error.log",
+      "analysis_error.log",
+      "diagnostics_report.txt"
+    ]
+  }
+}

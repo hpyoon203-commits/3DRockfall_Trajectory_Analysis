@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>낙석 궤적 3D분석</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-window">
+      <header class="window-title">
+        <span class="app-icon">◢</span>
+        <span>낙석 궤적 3D분석</span>
+      </header>
+
+      <nav class="menu-bar" aria-label="상단 메뉴">
+        <div class="menu-item">
+          <button type="button" class="menu-trigger">파일</button>
+          <div class="submenu">
+            <button type="button" data-action="loadTerrainUnified">3D 지형자료 불러오기</button>
+            <button type="button" data-action="openProject">프로젝트 열기</button>
+            <button type="button" data-action="saveProject">프로젝트 저장</button>
+            <button type="button" data-action="saveProjectAs">다른 이름으로 저장</button>
+            <button type="button" data-action="exitApp">종료</button>
+          </div>
+        </div>
+        <div class="menu-item">
+          <button type="button" class="menu-trigger">지면종류</button>
+        </div>
+        <div class="menu-item">
+          <button type="button" class="menu-trigger">낙석지점</button>
+        </div>
+        <div class="menu-item">
+          <button type="button" class="menu-trigger">암석</button>
+        </div>
+        <div class="menu-item">
+          <button type="button" class="menu-trigger">분석 실행/결과</button>
+        </div>
+        <div class="menu-item">
+          <button type="button" class="menu-trigger">도구</button>
+        </div>
+        <div class="menu-item">
+          <button type="button" class="menu-trigger">보기</button>
+        </div>
+        <div class="menu-item">
+          <button type="button" class="menu-trigger">창</button>
+          <div class="submenu">
+            <button type="button" data-action="layoutDefault">기본 창 구성</button>
+            <button type="button" data-action="layoutTerrainOnly">1번 3D 분석지형 창 전체 보기</button>
+            <button type="button" data-action="layoutPlanOnly">2번 평면도 창 전체 보기</button>
+            <button type="button" data-action="layoutSectionOnly">3번 단면도 창 전체 보기</button>
+            <button type="button" data-action="layoutResultsFull">4번 분석결과 창 전체 화면 보기</button>
+            <button type="button" data-action="layoutTerrainPlan">1번 + 2번 보기</button>
+            <button type="button" data-action="layoutTerrainSection">1번 + 3번 보기</button>
+            <button type="button" data-action="layoutPlanSection">2번 + 3번 보기</button>
+            <button type="button" data-action="layoutAll">전체 창 보기</button>
+            <button type="button" data-action="layoutReset">창 크기 초기화</button>
+            <button type="button" data-action="layoutReset">창 배치 초기화</button>
+          </div>
+        </div>
+        <div class="menu-item">
+          <button type="button" class="menu-trigger">도움말</button>
+        </div>
+      </nav>
+
+      <section class="workspace">
+        <section class="terrain-pane">
+          <canvas id="terrainCanvas" width="1200" height="900" aria-label="3D 지형 및 낙석 궤적 화면"></canvas>
+          <div class="terrain-help" id="toolHint">
+            <h2>3D분석지형</h2>
+          </div>
+        </section>
+
+        <div class="splitter splitter-main" id="mainSplitter" role="separator" aria-label="1번 3D 분석지형 창 크기 조절"></div>
+
+        <section class="result-pane">
+          <section class="result-box plan-box">
+            <h3>평면도</h3>
+            <label class="map-mode-label">
+              평면도 표현
+              <select id="planRenderMode">
+                <option value="contour">등고선</option>
+                <option value="combined" selected>등고선 + 고도색</option>
+                <option value="color">고도색</option>
+              </select>
+            </label>
+            <canvas id="planCanvas" width="520" height="220" aria-label="낙석 평면 분석도"></canvas>
+          </section>
+
+          <div class="splitter-horizontal" id="resultSplitter" role="separator" aria-label="2번 평면도와 3번 단면도 창 크기 조절"></div>
+
+          <section class="result-box section-box">
+            <h3>단면도</h3>
+            <div id="sectionTabs" class="section-tabs" aria-label="낙석지점별 단면도 선택"></div>
+            <canvas id="sectionCanvas" width="520" height="190" aria-label="낙석 단면 분석도"></canvas>
+          </section>
+
+          <section class="result-detail is-hidden" id="resultDetailPanel">
+            <h3 id="resultDetailTitle">분석 정보</h3>
+            <section class="result-summary">
+              <div>
+                <span>발생 낙석 수</span>
+                <strong id="countMetric">0</strong>
+              </div>
+              <div>
+                <span>평균 정지거리</span>
+                <strong id="meanMetric">0m</strong>
+              </div>
+              <div>
+                <span>최대 정지거리</span>
+                <strong id="maxMetric">0m</strong>
+              </div>
+              <div>
+                <span>정지점 분포면적</span>
+                <strong id="areaMetric">0㎡</strong>
+              </div>
+            </section>
+            <h3>선택 결과</h3>
+            <p id="selectionText">전체 결과 표시 중</p>
+            <h3>정지 원인</h3>
+            <div id="reasonList" class="reason-list"></div>
+            <h3>거리 측정</h3>
+            <p id="measureText">거리 도구를 누른 뒤 두 지점을 선택하세요.</p>
+            <p>곡부 통과율 <strong id="valleyMetric">0%</strong></p>
+            <div id="resultTable" class="result-table"></div>
+          </section>
+        </section>
+
+        <div class="splitter splitter-side" id="sideSplitter" role="separator" aria-label="오른쪽 메뉴 설정 창 크기 조절"></div>
+
+        <aside class="side-panel">
+          <h1>메뉴 설정</h1>
+          <p class="subtitle">상단 메뉴와 연동되는 설정 창</p>
+
+          <section class="side-section">
+            <h2>1. 3D 지형</h2>
+            <input
+              type="file"
+              id="terrainFileInput"
+              class="hidden-file-input"
+              accept=".tif,.tiff,.geotiff,.dem,.dtm,.dsm,.obj,.ply,.stl,.glb,.gltf,.las,.laz,.xyz,.csv,.txt,.asc,.xlsx,.xls"
+            />
+            <p class="extension-list">
+              DEM, XYZ, LAS, OBJ/PLY/STL/GLB 형식의 지형 데이터를 불러올 수 있습니다. 대용량 메쉬는 자동으로 DEM/LOD 지형으로 변환한 후 표시됩니다.
+            </p>
+            <p class="extension-list">GeoTIFF/ASC/CSV/GLTF도 지원합니다. LAZ 압축 점군은 내장 디코더가 없는 경우 LAS 또는 GeoTIFF 변환 안내를 표시합니다.</p>
+            <label>
+              지형 표현
+              <select id="terrainRenderMode">
+                <option value="combined" selected>고도색 + 등고선</option>
+                <option value="color">해발고도 색상</option>
+                <option value="contour">등고선</option>
+              </select>
+            </label>
+            <label>
+              해상도
+              <select id="resolutionMode">
+                <option value="original">원본 해상도 유지</option>
+                <option value="high">정밀 선택용 고해상도</option>
+                <option value="split">분석용 원본 / 화면용 저해상도</option>
+                <option value="display">빠른 표시용 저해상도</option>
+                <option value="tile">타일 단위 불러오기</option>
+              </select>
+            </label>
+            <p class="notice" id="terrainFileInfo">아직 3D 지형데이터를 불러오지 않았습니다.</p>
+          </section>
+
+          <section class="side-section">
+            <h2>2. 지면종류</h2>
+            <label>
+              지면종류
+              <select id="surfacePreset">
+                <option value="rock">암반</option>
+                <option value="soil">토사</option>
+                <option value="tree">나무</option>
+                <option value="grass">초지</option>
+              </select>
+            </label>
+            <label>
+              범위 지정 방식
+              <select id="surfaceDrawMode">
+                <option value="polygon">폴리곤</option>
+                <option value="free">자유선</option>
+              </select>
+            </label>
+            <div class="surface-legend">
+              <span><i class="surface-rock"></i>암반</span>
+              <span><i class="surface-soil"></i>토사</span>
+              <span><i class="surface-tree"></i>나무</span>
+              <span><i class="surface-grass"></i>초지</span>
+            </div>
+            <div id="surfaceList" class="source-list"></div>
+          </section>
+
+          <section class="side-section">
+            <h2>3. 낙석지점</h2>
+            <div class="inline-grid">
+              <label>
+                X 좌표
+                <input type="number" id="coordXInput" step="0.1" value="40" />
+              </label>
+              <label>
+                Y 좌표
+                <input type="number" id="coordYInput" step="0.1" value="8" />
+              </label>
+            </div>
+            <label>
+              이름
+              <input type="text" id="sourceNameInput" value="암반-1" maxlength="18" />
+            </label>
+            <button type="button" class="wide-button" id="coordAddButton">좌표지점 등록</button>
+            <label>
+              표시 발생지
+              <select id="sourceFilter">
+                <option value="all">전체</option>
+              </select>
+            </label>
+            <button type="button" class="wide-button" id="finishRangeButton">현재 범위 저장</button>
+            <button type="button" class="wide-button" id="deleteSelectedSourceButton" data-action="deleteSelectedSource">선택 지점 삭제</button>
+            <div id="sourceList" class="source-list"></div>
+          </section>
+
+          <section class="side-section" id="rockShapeSection">
+            <h2>4. 암석 조건</h2>
+                        <p class="mini-label">암석크기 다중 선택</p>
+            <div class="check-grid rock-size-checkboxes">
+              <label class="check-line"><input type="checkbox" class="rock-size-check" value="small" checked />소형</label>
+              <label class="check-line"><input type="checkbox" class="rock-size-check" value="medium" checked />중형</label>
+              <label class="check-line"><input type="checkbox" class="rock-size-check" value="large" checked />대형</label>
+              <label class="check-line"><input type="checkbox" class="rock-size-check" value="extra_large" checked />초대형</label>
+            </div>
+            <p class="mini-label">암석형태 다중 선택</p>
+            <div class="check-grid rock-shape-checkboxes">
+              <label class="check-line"><input type="checkbox" class="rock-shape-check" value="slab" checked />판석형</label>
+              <label class="check-line"><input type="checkbox" class="rock-shape-check" value="oval" checked />타원형</label>
+              <label class="check-line"><input type="checkbox" class="rock-shape-check" value="block" checked />육면체형</label>
+              <label class="check-line"><input type="checkbox" class="rock-shape-check" value="irregular" checked />불규칙형</label>
+            </div>
+            <div class="inline-grid">
+              <label>
+                가로 m
+                <input type="number" id="rockWidthInput" min="0.5" max="10" step="0.5" value="2.0" />
+              </label>
+              <label>
+                세로 m
+                <input type="number" id="rockLengthInput" min="0.5" max="10" step="0.5" value="2.5" />
+              </label>
+              <label>
+                높이 m
+                <input type="number" id="rockHeightInput" min="0.5" max="10" step="0.5" value="1.0" />
+              </label>
+              <label>
+                중량 t
+                <input type="number" id="rockWeightInput" min="0.1" step="0.1" value="15.9" />
+              </label>
+            </div>
+          </section>
+
+          <section class="side-section dynamic-menu-panel">
+            <h2 id="menuPanelTitle">메뉴 설정</h2>
+            <div id="menuPanelContent" class="menu-panel-content"></div>
+          </section>
+
+          <section class="side-section">
+            <h2>6. 분석 실행</h2>
+            <label>
+              암석 수
+              <select id="iterationPreset">
+                <option value="100">100</option>
+                <option value="1000" selected>1,000</option>
+                <option value="10000">10,000</option>
+              </select>
+            </label>
+            <label class="check-line">
+              <input type="checkbox" id="toggleValleyEffect" checked />
+              곡부 영향 적용
+            </label>
+            <button type="button" class="run-button" id="runAnalysisButton">낙석 실행</button>
+            <button type="button" class="wide-button" id="playButton">궤적 재생</button>
+            <label>
+              재생 속도
+              <input type="range" id="speedSlider" min="0.5" max="3" step="0.5" value="1.5" />
+            </label>
+          </section>
+
+          <section class="hidden-options" aria-hidden="true">
+            <input type="checkbox" id="toggleContours" />
+            <input type="checkbox" id="toggleSlope" />
+            <input type="checkbox" id="toggleValley" />
+            <input type="checkbox" id="togglePaths" checked />
+            <input type="checkbox" id="toggleSurfaceOverlay" checked />
+            <input type="checkbox" id="toggleSectionLine" checked />
+            <select id="terrainType">
+              <option value="complex">복합 지형</option>
+              <option value="valley">곡부 지형</option>
+            </select>
+            <select id="rockBatchMode">
+              <option value="matrix16" selected>선택 크기·형태 조합 분석</option>
+            </select>
+            <select id="sizeFilter">
+              <option value="all">전체</option>
+            </select>
+            <select id="shapeFilter">
+              <option value="all">전체</option>
+              <option value="slab">판석형</option>
+              <option value="oval">타원형</option>
+              <option value="block">육면체형</option>
+              <option value="irregular">불규칙형</option>
+            </select>
+            <select id="rockShapeInput">
+              <option value="slab">판석형</option>
+              <option value="oval">타원형</option>
+              <option value="block">육면체형</option>
+              <option value="irregular">불규칙형</option>
+            </select>
+            <input type="number" id="rangeSpacingInput" min="0.5" step="0.5" value="5" />
+            <input type="number" id="rangePointCountInput" min="1" step="1" value="20" />
+            <input type="number" id="densityInput" value="2.65" />
+            <input type="number" id="frictionInput" value="0.42" />
+            <input type="number" id="rollingInput" value="0.16" />
+            <input type="number" id="restitutionInput" value="0.22" />
+            <input type="number" id="roughnessInput" value="0.38" />
+            <button type="button" id="toolPoint" data-action="selectPoint"></button>
+            <button type="button" id="toolRange" data-action="selectRange"></button>
+            <button type="button" id="toolMeasure" data-action="measureDistance"></button>
+            <button type="button" id="clearSourcesButton" data-action="clearSources"></button>
+            <button type="button" id="exportPngButton" data-action="exportPng"></button>
+            <button type="button" id="exportSvgButton" data-action="exportSvg"></button>
+            <button type="button" id="exportExcelButton" data-action="exportExcel"></button>
+            <button type="button" id="exportPdfButton" data-action="printPdf"></button>
+          </section>
+        </aside>
+      </section>
+
+      <footer class="status-bar">
+        <strong>준비</strong>
+        <span id="statusText">분석 준비 중</span>
+        <div class="progress"><i></i><b>0%</b></div>
+      </footer>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
+
+

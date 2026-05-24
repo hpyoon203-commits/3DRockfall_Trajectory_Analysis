@@ -1,0 +1,44 @@
+{
+  "application": {
+    "title_ko": "낙석궤적 3D 분석",
+    "title_en": "3D Rockfall Trajectory Analysis",
+    "version": "1.0",
+    "portable_mode": true,
+    "recommended_root": "C:/3DRockfall_Trajectory_Analysis"
+  },
+  "runtime": {
+    "use_relative_paths": true,
+    "create_missing_folders": true,
+    "log_folder": "logs",
+    "export_folder": "export",
+    "crash_dialog": true,
+    "startup_self_check": true
+  },
+  "ui": {
+    "main_menus": ["파일", "지면종류", "낙석지점", "암석", "분석 실행/결과", "도구", "편집", "보기", "창", "도움말"],
+    "right_panel_name": "메뉴 설정",
+    "default_windows": ["1번 3D 분석지형", "2번 평면도", "3번 단면도", "5번 메뉴 설정"],
+    "hide_toolbar_shortcuts": true,
+    "enable_splitter_resize": true,
+    "progress_bar": true
+  },
+  "terrain": {
+    "supported_priority_formats": ["GeoTIFF", "OBJ", "PLY", "SHP", "GeoPackage", "CSV", "Excel"],
+    "analysis_resolution": "original",
+    "display_resolution": "auto_lod",
+    "validate_crs": true,
+    "require_projected_meter_crs_for_distance": true,
+    "contour_modes": ["고도색", "등고선", "고도색+등고선"]
+  },
+  "rockfall": {
+    "surface_types": ["암반", "토사", "나무", "초지"],
+    "rock_shapes": ["판석형", "타원형", "육면체형", "불규칙형"],
+    "size_inputs": ["가로", "세로", "높이", "중량"],
+    "simulation_modes": {"빠른 분석": 100, "표준 분석": 1000, "정밀 분석": 10000},
+    "stop_limits": {"max_distance_m": 1000, "max_steps": 5000, "min_velocity_index": 0.05}
+  },
+  "outputs": {
+    "required": ["Excel", "PNG", "PDF", "GeoPackage", "QGIS_QGZ", "MP4"],
+    "map_elements": ["축척", "방위표", "범례", "좌표계", "등고선 간격", "작성일"]
+  }
+}
